@@ -10,7 +10,7 @@ Young AOI results from the machine's SQL Server databases and sends them to WATS
 | **Category** | WATS DB Converter Host plugin |
 | **Vendor** | Koh Young |
 | **Equipment** | AOI, with or without KSMART (detected automatically) |
-| **Source** | The AOI's SQL Server databases (main database and the weekly `KY_Result_*` databases) |
+| **Source** | The AOI's SQL Server databases (main database and the result databases its scans are stored in) |
 | **Package** | `Virinco.WATS.DBConverterHost.KohYoung.KSMART-<version>.zip` |
 | **Requires** | WATS DB Converter Host 1.0.1 or later |
 | **Reports** | Test reports (UUT) per PCB, repair reports (UUR) from the operator's review |
@@ -28,8 +28,8 @@ A scan (`TB_AOIPCB` row) covers a whole panel. For each PCB on the panel that ha
 Bad-marked PCBs and PCBs whose barcode wasn't read are not sent. The part number and revision come from the AOI
 program name (`PCBModel`), the station from `MachineID`, the operator from the scan's user, the batch from `Lot`.
 
-The PCBs, components and defects are read from the scan's result database (`KY_Result_<year><week>`, named in
-`TB_AOIPCB.ResultDBName`). The AOI software creates these itself, one per week, and lists them in `TB_ResultDB`. This
+The PCBs, components and defects are read from the scan's result database, which the AOI names in
+`TB_AOIPCB.ResultDBName` (for example `KY_Result_202601`). This
 works the same with or without the KSMART tables (`TB_PcbToKsmart`).
 
 ## Getting Started
@@ -47,7 +47,7 @@ is released separately: [WATS DB Converter Host releases](https://github.com/the
 ## Requirements
 
 - WATS DB Converter Host **1.0.1 or later**. On an older host the plugin can leave the host's window blank (white).
-- A database login with read access to the AOI's main database **and** its `KY_Result_*` result databases.
+- A database login with read access to the AOI's main database **and** its result databases.
 - For repair reports: a repair type in WATS whose repair codes are named after the AOI's defect names (see
   [Repair codes](#repair-codes)).
 
@@ -93,15 +93,6 @@ The plugin has no defect names or repair codes of its own; both come from your s
 
 False calls use the repair type's code of failure type *No failure found*, or the code named in `FalseCallRepairCode`.
 
-## Upgrading from 1.0.0
-
-Version 1.0.0 came built into a Koh Young-specific host installer. Install the WATS DB Converter Host 1.0.1 or later
-over it (it replaces the old installer and keeps your connections and jobs), then install this plugin package.
-
-Plugin name, job kinds and the job position are unchanged, so existing jobs continue where they stopped. The reports
-change shape: one report per PCB (serial from the PCB barcode) instead of one per scan, and the database login needs
-access to the `KY_Result_*` databases. Set `ProcessCodeRepair` to get repair reports.
-
 ## Troubleshooting
 
 ### The host's window is blank (white) after installing the plugin
@@ -111,9 +102,12 @@ The host is older than 1.0.1. Install the latest
 
 ### The job stops at one scan and logs an error
 
-The scan's result database (`KY_Result_<year><week>`) can't be read, for example because it has been archived or the
-login has no access to it. The job waits at that scan instead of skipping it. Give the login access, restore the
-database, or start the job on more recent scans.
+The scan's result database (named in `TB_AOIPCB.ResultDBName`) can't be read, for example because it has been
+archived or the login has no access to it. The job waits at that scan instead of skipping it. Give the login access,
+restore the database, or start the job on more recent scans.
+
+The plugin only accepts result database names made of letters, digits and `_`. Other names are logged as
+*not a valid weekly database name*.
 
 ### No repair reports, or a repair report is not sent
 

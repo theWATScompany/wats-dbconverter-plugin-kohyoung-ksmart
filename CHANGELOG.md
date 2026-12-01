@@ -15,6 +15,6 @@ plugin now installs into the WATS DB Converter Host 1.0.1 or later.
 
 ### Changed
 - One test report per PCB on the panel (serial from the PCB barcode) instead of one per scan, read from the scan's
-  `KY_Result_*` result database. The database login needs access to those databases.
+  result database (named in `TB_AOIPCB.ResultDBName`). The database login needs access to those databases.
 - Defect names come from the AOI's own defect types (`TB_DefectType`).
 - Requires WATS DB Converter Host 1.0.1 or later.
